@@ -1,0 +1,29 @@
+﻿@page "/Forum/Create"
+@model Create
+
+@{
+    ViewData["Title"] = "Create Forum";
+}
+
+<div>
+    <h1 class="display-4">Create Forum</h1>
+
+    <form method="post">
+        <div class="mb-3">
+            <label for="title" asp-for="Input.Name"></label>
+            <input id="title" asp-for="Input.Name" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label for="content" asp-for="Input.Description"></label>
+            <textarea id="content" asp-for="Input.Description"
+                  class="form-control"
+                  rows="6"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Create
+        </button>
+    </form>
+
+</div>

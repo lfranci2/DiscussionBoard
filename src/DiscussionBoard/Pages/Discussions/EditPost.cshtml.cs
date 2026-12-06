@@ -2,6 +2,7 @@
 using DiscussionBoard.Authorization;
 using DiscussionBoard.Data;
 using DiscussionBoard.Models;
+using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -18,17 +19,20 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly ILogger<EditPostModel> _logger;
         private readonly  IAuthorizationService _authorizationService;
         private readonly IApplicationAuthorizationService _applicationAuthorizationService;
+        private readonly PostService  _postService;
 
         public EditPostModel(
             ApplicationDbContext db,
             ILogger<EditPostModel> logger,
             IAuthorizationService authorizationService,
-            IApplicationAuthorizationService applicationAuthorizationService)
+            IApplicationAuthorizationService applicationAuthorizationService,
+            PostService postService)
         {
             _db = db;
             _logger = logger;
             _authorizationService = authorizationService;
             _applicationAuthorizationService = applicationAuthorizationService;
+            _postService = postService;
         }
 
         public async Task<IActionResult> OnGetAsync(int threadId, int postId)
@@ -132,9 +136,7 @@ namespace DiscussionBoard.Pages.Discussions
                 return Page();
             }
 
-            post.Title = Input.Title;
-            post.Content = Input.Content;
-
+            await _postService.UpdateAsync(post);
             await _db.SaveChangesAsync();
 
             return RedirectToPage("/Discussions/Details", new { threadId = post.DiscussionThreadId });

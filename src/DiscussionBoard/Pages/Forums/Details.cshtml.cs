@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
-namespace DiscussionBoard.Pages
+namespace DiscussionBoard.Pages.Forums
 {
     [Authorize]
     public class Details : PageModel

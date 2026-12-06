@@ -16,11 +16,13 @@ namespace DiscussionBoard.Pages.Discussions
         public CreateModel Input { get; set; } = new();
         private readonly ApplicationDbContext _db;
         private readonly ILogger<Create> _logger;
+        private readonly DiscussionThreadService  _threadService;
 
-        public Create(ApplicationDbContext db,  ILogger<Create> logger)
+        public Create(ApplicationDbContext db,  ILogger<Create> logger,  DiscussionThreadService threadService)
         {
             _db = db;
             _logger = logger;
+            _threadService = threadService;
         }
 
         public void OnGet(int forumId)
@@ -59,7 +61,7 @@ namespace DiscussionBoard.Pages.Discussions
                 ApplicationUserId = userId,
                 ForumId = forumId
             };
-            _db.Add(thread);
+            await _threadService.AddAsync(thread);
             await _db.SaveChangesAsync();
             _logger.LogInformation("Discussion Thread {ThreadId} created in forum {ForumId}", thread.Id, thread.ForumId);
             return RedirectToPage("/Discussions/Details", new { threadId = thread.Id });

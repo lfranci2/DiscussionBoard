@@ -62,7 +62,7 @@ namespace DiscussionBoard.Pages.Discussions
                 CreatedAt = DateTime.UtcNow
             };
 
-            _db.Posts.Add(post);
+            await _posts.AddAsync(post);
             await _db.SaveChangesAsync();
 
             return RedirectToPage("/Discussions/Details", new { threadId });
@@ -110,7 +110,7 @@ namespace DiscussionBoard.Pages.Discussions
                 CreatedAt = DateTime.UtcNow
             };
 
-            _db.Posts.Add(post);
+            await _posts.AddAsync(post);
             await _db.SaveChangesAsync();
 
             _logger.LogInformation(

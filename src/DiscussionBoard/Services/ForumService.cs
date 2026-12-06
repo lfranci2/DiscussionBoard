@@ -18,5 +18,19 @@ namespace DiscussionBoard.Services
                 .Where(f => !f.IsDeleted)
                 .ToListAsync();
         }
+
+        public async Task<Forum> AddAsync(Forum forum)
+        {
+            try
+            {
+                var entry = await _db.Forums.AddAsync(forum);
+                await _db.SaveChangesAsync();
+                return entry.Entity;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
     }
 }

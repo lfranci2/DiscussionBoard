@@ -2,6 +2,7 @@ using System.Security.Claims;
 using DiscussionBoard.Authorization;
 using DiscussionBoard.Data;
 using DiscussionBoard.Models;
+using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -18,17 +19,20 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly ILogger<ThreadEditModel> _logger;
         private readonly  IAuthorizationService _authorizationService;
         private readonly IApplicationAuthorizationService _applicationAuthorizationService;
+        private readonly DiscussionThreadService  _threadService;
 
         public ThreadEditModel(
             ApplicationDbContext db,
             ILogger<ThreadEditModel> logger,
             IAuthorizationService authorizationService,
-            IApplicationAuthorizationService applicationAuthorizationService)
+            IApplicationAuthorizationService applicationAuthorizationService,
+            DiscussionThreadService threadService)
         {
             _db = db;
             _logger = logger;
             _authorizationService = authorizationService;
             _applicationAuthorizationService = applicationAuthorizationService;
+            _threadService = threadService;
         }
 
         public async Task<IActionResult> OnGetAsync(int id)
@@ -115,9 +119,7 @@ namespace DiscussionBoard.Pages.Discussions
                 return Page();
             }
 
-            thread.Title = Input.Title;
-            thread.Content = Input.Content;
-
+            await _threadService.UpdateAsync(thread);
             await _db.SaveChangesAsync();
             _logger.LogInformation("Edited Discussion Thread {ThreadId} in forum {ForumId}", thread.Id, thread.ForumId);
             return RedirectToPage("/Discussions/Details", new { threadId = thread.Id });
