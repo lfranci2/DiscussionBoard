@@ -6,6 +6,7 @@ using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Ganss.Xss;
 
 namespace DiscussionBoard.Pages.Forums
 {
@@ -17,12 +18,14 @@ namespace DiscussionBoard.Pages.Forums
         private readonly ApplicationDbContext _db;
         private readonly ILogger<Create> _logger;
         private readonly ForumService _forumService;
+        private readonly HtmlSanitizationService  _sanitizer;
 
-        public Create(ApplicationDbContext db, ILogger<Create> logger,  ForumService forumService)
+        public Create(ApplicationDbContext db, ILogger<Create> logger,  ForumService forumService,  HtmlSanitizationService sanitizer)
         {
             _db = db;
             _logger = logger;
             _forumService = forumService;
+            _sanitizer = sanitizer;
         }
 
         public void OnGet()
@@ -39,6 +42,7 @@ namespace DiscussionBoard.Pages.Forums
                     Input.Description);
                 return Page();
             }
+            var sanitizedDescription = _sanitizer.Sanitize(Input.Description);
             string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
             {
@@ -49,7 +53,7 @@ namespace DiscussionBoard.Pages.Forums
             var forum = new Forum
             {
                 Name = Input.Name,
-                Description = Input.Description
+                Description = sanitizedDescription
             };
 
             await _forumService.AddAsync(forum);

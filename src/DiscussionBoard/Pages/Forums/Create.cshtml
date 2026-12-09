@@ -1,5 +1,7 @@
 ﻿@page "/Forum/Create"
 @model Create
+<script src="~/lib/quill/quill.js"></script>
+<link href="~/lib/quill/quill.snow.css" rel="stylesheet" />
 
 @{
     ViewData["Title"] = "Create Forum";
@@ -8,17 +10,18 @@
 <div>
     <h1 class="display-4">Create Forum</h1>
 
-    <form method="post">
+    <form method="post" id="post-form">
         <div class="mb-3">
             <label for="title" asp-for="Input.Name"></label>
             <input id="title" asp-for="Input.Name" class="form-control" />
         </div>
 
         <div class="mb-3">
-            <label for="content" asp-for="Input.Description"></label>
-            <textarea id="content" asp-for="Input.Description"
-                  class="form-control"
-                  rows="6"></textarea>
+            <label for="hidden-content" asp-for="Input.Description"></label>
+            <input type="hidden" id="hidden-content" asp-for="Input.Description" />
+            <div id="editor">
+                @Html.Raw(Model.Input?.Description)
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary">
@@ -27,3 +30,5 @@
     </form>
 
 </div>
+
+<script src="~/js/forum-create.js"></script>

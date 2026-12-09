@@ -67,6 +67,10 @@ namespace DiscussionBoard
 
             builder.Services.AddScoped<IApplicationAuthorizationService, ApplicationAuthorizationService>();
 
+            builder.Services.AddScoped<IStatisticsService, StatisticsService>();
+
+            builder.Services.AddSingleton<HtmlSanitizationService>();
+
             builder.Services.AddAuthorization(options =>
             {
                 options.AddPolicy(
@@ -208,12 +212,12 @@ namespace DiscussionBoard
         "connect-src 'self';" +
         "media-src 'self';" +
         "object-src 'self';" +
-        "prefetch-src 'self';" +
         "child-src 'self';" +
         "frame-src 'self';" +
         "worker-src 'self';" +
         "frame-ancestors 'self';" +
-        "form-action 'self'"
+        "form-action 'self';" +
+        "base-uri 'self'"
     );
     await next();
 });

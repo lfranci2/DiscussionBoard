@@ -5,6 +5,27 @@
 }
 
 <div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="display-4">Welcome</h1>
+<div class="statistic-grid">
+    <div class="statistic-card bg-primary text-white">
+        <h2>
+            @ViewData["TotalUsers"] users
+        </h2>
+    </div>
+    <div class="statistic-card bg-primary text-white">
+        <h2>
+            @ViewData["TotalForums"] forums created
+        </h2>
+    </div>
+    <div class="statistic-card bg-primary text-white">
+        <h2>
+            @ViewData["TotalThreads"] threads created
+        </h2>
+    </div>
+    <div class="statistic-card bg-primary text-white">
+        <h2>
+            @ViewData["TotalPosts"] posts created
+        </h2>
+    </div>
+</div>
 </div>

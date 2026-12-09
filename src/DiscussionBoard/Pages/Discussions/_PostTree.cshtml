@@ -3,7 +3,9 @@
 @model DiscussionBoard.Services.PostTreeBuilder.Node
 @inject IApplicationAuthorizationService AuthorizationService
 <article class="border rounded p-3 mb-3" aria-label="Post" data-post-id="@Model.Post.Id">
-    <p class="mb-1">@Model.Post.Content</p>
+    <div class="mb-1">
+        @Html.Raw(Model.Post.Content)
+    </div>
     @if (string.IsNullOrWhiteSpace(Model.Post.ApplicationUser?.DisplayName))
     {
         <p>
@@ -42,11 +44,18 @@
     {
         <details class="mt-2">
             <summary class="btn btn-sm btn-outline-primary">Reply to this post</summary>
-            <form method="post" asp-page-handler="Reply" asp-route-threadId="@Model.Post.DiscussionThreadId" class="mt-2">
+            <form method="post"
+                  asp-page-handler="Reply"
+                  asp-route-threadId="@Model.Post.DiscussionThreadId"
+                  class="mt-2">
                 <input type="hidden" name="Input.ParentPostId" value="@Model.Post.Id" />
-                <label for="reply-@Model.Post.Id">Your reply</label>
-                <textarea id="reply-@Model.Post.Id" name="Input.Content" class="form-control" required maxlength="10000"></textarea>
-                <button type="submit" class="btn btn-primary btn-sm mt-2">Post reply</button>
+                <input type="hidden" name="Input.Content" id="hidden-content" />
+                <div id="editor">
+                    Type your reply...
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mt-2">
+                    Post reply
+                </button>
             </form>
         </details>
     }

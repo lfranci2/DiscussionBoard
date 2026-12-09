@@ -3,6 +3,7 @@ using DiscussionBoard.Authorization;
 using DiscussionBoard.Data;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
+using Ganss.Xss;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -19,20 +20,23 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly ILogger<ThreadEditModel> _logger;
         private readonly  IAuthorizationService _authorizationService;
         private readonly IApplicationAuthorizationService _applicationAuthorizationService;
-        private readonly DiscussionThreadService  _threadService;
+        private readonly DiscussionThreadService _threadService;
+        private readonly HtmlSanitizationService _sanitizer;
 
         public ThreadEditModel(
             ApplicationDbContext db,
             ILogger<ThreadEditModel> logger,
             IAuthorizationService authorizationService,
             IApplicationAuthorizationService applicationAuthorizationService,
-            DiscussionThreadService threadService)
+            DiscussionThreadService threadService,
+            HtmlSanitizationService sanitizer)
         {
             _db = db;
             _logger = logger;
             _authorizationService = authorizationService;
             _applicationAuthorizationService = applicationAuthorizationService;
             _threadService = threadService;
+            _sanitizer = sanitizer;
         }
 
         public async Task<IActionResult> OnGetAsync(int id)
@@ -118,6 +122,10 @@ namespace DiscussionBoard.Pages.Discussions
             {
                 return Page();
             }
+
+            var sanitizedContent = _sanitizer.Sanitize(Input.Content);
+            thread.Title = Input.Title;
+            thread.Content = sanitizedContent;
 
             await _threadService.UpdateAsync(thread);
             await _db.SaveChangesAsync();

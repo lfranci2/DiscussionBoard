@@ -4,6 +4,8 @@
 @using Microsoft.IdentityModel.Tokens
 @model DiscussionBoard.Pages.Discussions.Details
 @inject IApplicationAuthorizationService AuthorizationService
+<script src="~/lib/quill/quill.js"></script>
+<link href="~/lib/quill/quill.snow.css" rel="stylesheet" />
 
 <h1>@Model.Thread.Title</h1>
 
@@ -34,8 +36,8 @@
     }
 </div>
 
-<div class="card mb-4">
-    @Model.Thread.Content
+<div class="card mb-4 p-1">
+    @Html.Raw(Model.Thread.Content)
 </div>
 @if (await AuthorizationService.CanEditAsync(User, Model.Thread))
 {
@@ -63,7 +65,8 @@ else
 <h2>Create Post</h2>
 <form method="post"
       asp-page="/Discussions/Details"
-      asp-route-threadId="@Model.Thread.Id">
+      asp-route-threadId="@Model.Thread.Id"
+      id="post-form">
 
     <input type="hidden"
            asp-for="Input.ParentPostId"
@@ -75,13 +78,16 @@ else
     </div>
 
     <div class="mb-3">
-        <label asp-for="Input.Content"></label>
-        <textarea asp-for="Input.Content"
-                  class="form-control"
-                  rows="6"></textarea>
+        <label for="hidden-content" asp-for="Input.Content"></label>
+        <input type="hidden" id="hidden-content" asp-for="Input.Content" />
+        <div id="editor">
+            @Html.Raw(Model.Input?.Content)
+        </div>
     </div>
 
     <button type="submit" class="btn btn-primary">
         Create Post
     </button>
 </form>
+
+<script src="~/js/forum-create.js"></script>

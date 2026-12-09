@@ -2,6 +2,7 @@
 using DiscussionBoard.Data;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
+using Ganss.Xss;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,17 +15,19 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly ApplicationDbContext _db;
         private readonly PostService _posts;
         private readonly ILogger<Details> _logger;
+        private readonly HtmlSanitizationService  _sanitizer;
         [BindProperty]
         public CreatePostModel Input { get; set; } = new();
         public DiscussionThread Thread { get; set; }
         public List<PostTreeBuilder.Node> PostTree { get; private set; }
             = new();
 
-        public Details(ApplicationDbContext db, PostService posts, ILogger<Details> logger)
+        public Details(ApplicationDbContext db, PostService posts, ILogger<Details> logger, HtmlSanitizationService sanitizer)
         {
             _db = db;
             _posts = posts;
             _logger = logger;
+            _sanitizer = sanitizer;
         }
 
         public async Task<IActionResult> OnGetAsync(int threadId)
@@ -52,10 +55,12 @@ namespace DiscussionBoard.Pages.Discussions
             if (userId == null)
                 return Challenge();
 
+            var sanitizedContent = _sanitizer.Sanitize(Input.Content);
+
             var post = new Post
             {
                 Title = Input.Title,
-                Content = Input.Content,
+                Content = sanitizedContent,
                 ParentPostId = Input.ParentPostId,
                 ApplicationUserId = userId,
                 DiscussionThreadId = threadId,
@@ -96,6 +101,9 @@ namespace DiscussionBoard.Pages.Discussions
                 return NotFound();
             }
 
+            var sanitizer = new HtmlSanitizer();
+            var sanitizedContent = sanitizer.Sanitize(Input.Content);
+
             // A reply doesn't have a title field in its form.
             // Use a placeholder if Post.Title is non-nullable.
             var post = new Post
@@ -103,7 +111,7 @@ namespace DiscussionBoard.Pages.Discussions
                 Title = string.IsNullOrWhiteSpace(Input.Title)
                     ? "Reply"
                     : Input.Title,
-                Content = Input.Content,
+                Content = sanitizedContent,
                 ParentPostId = parent.Id,
                 ApplicationUserId = userId,
                 DiscussionThreadId = threadId,

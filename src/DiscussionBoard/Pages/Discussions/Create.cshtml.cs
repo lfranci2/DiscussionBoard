@@ -2,6 +2,7 @@ using System.Security.Claims;
 using DiscussionBoard.Data;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
+using Ganss.Xss;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -17,12 +18,14 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly ApplicationDbContext _db;
         private readonly ILogger<Create> _logger;
         private readonly DiscussionThreadService  _threadService;
+        private readonly HtmlSanitizationService  _sanitizer;
 
-        public Create(ApplicationDbContext db,  ILogger<Create> logger,  DiscussionThreadService threadService)
+        public Create(ApplicationDbContext db,  ILogger<Create> logger,  DiscussionThreadService threadService,  HtmlSanitizationService sanitizer)
         {
             _db = db;
             _logger = logger;
             _threadService = threadService;
+            _sanitizer = sanitizer;
         }
 
         public void OnGet(int forumId)
@@ -39,6 +42,7 @@ namespace DiscussionBoard.Pages.Discussions
                     Input.Content);
                 return Page();
             }
+            var sanitizedContent = _sanitizer.Sanitize(Input.Content);
             string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
             {
@@ -57,7 +61,7 @@ namespace DiscussionBoard.Pages.Discussions
             var thread = new DiscussionThread
             {
                 Title = Input.Title,
-                Content = Input.Content,
+                Content = sanitizedContent,
                 ApplicationUserId = userId,
                 ForumId = forumId
             };

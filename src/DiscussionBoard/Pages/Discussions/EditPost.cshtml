@@ -1,10 +1,12 @@
 ﻿@page "/Discussion/{threadId:int}/Post/Edit/{postId:int}"
 @model DiscussionBoard.Pages.Discussions.EditPostModel
+<script src="~/lib/quill/quill.js"></script>
+<link href="~/lib/quill/quill.snow.css" rel="stylesheet" />
 
 <div>
     <h1>Edit Discussion Post</h1>
 
-    <form method="post">
+    <form method="post" id="post-form">
         <div asp-validation-summary="ModelOnly"
              class="text-danger"></div>
 
@@ -14,10 +16,11 @@
         </div>
 
         <div class="mb-3">
-            <label for="content" asp-for="Input.Content"></label>
-            <textarea id="content" asp-for="Input.Content"
-                  class="form-control"
-                  rows="6"></textarea>
+            <label for="hidden-content" asp-for="Input.Content"></label>
+            <input type="hidden" id="hidden-content" asp-for="Input.Content" />
+            <div id="editor">
+                @Html.Raw(Model.Input?.Content)
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary">
@@ -25,3 +28,5 @@
         </button>
     </form>
 </div>
+
+<script src="~/js/forum-create.js"></script>
