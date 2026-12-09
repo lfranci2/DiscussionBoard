@@ -33,6 +33,8 @@
         <a asp-page="/Discussions/Details" asp-route-threadId="@Model.Id">
             @Model.Title
         </a>
-        <p>@Model.Content</p>
+        <div>
+            @Html.Raw(Model.Content)
+        </div>
     </div>
 </article>
