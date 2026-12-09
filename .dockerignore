@@ -23,3 +23,6 @@
 **/values.dev.yaml
 LICENSE
 README.md
+# Security testing reports
+zap-reports/
+betterleaks-reports/

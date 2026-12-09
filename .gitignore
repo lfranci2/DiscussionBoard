@@ -37,3 +37,6 @@ Thumbs.db
 **/coverage.cobertura.xml
 **/*.coverage
 **/*.coveragexml
+
+# ZAP-generated private keys and reports
+zap-reports/*.key
